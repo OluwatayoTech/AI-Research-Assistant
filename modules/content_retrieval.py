@@ -121,6 +121,15 @@ def _get_embeddings():
     )
 
 
+def _get_chroma_client():
+    """Return a chromadb.PersistentClient, avoiding the legacy Client() path
+    that triggers 'RustBindingsAPI has no attribute bindings' on chromadb>=0.6.
+    """
+    import chromadb
+    os.makedirs(CHROMA_DIR, exist_ok=True)
+    return chromadb.PersistentClient(path=CHROMA_DIR)
+
+
 def build_vector_store(chunks: List, collection_name: str = "research") -> object:
     """
     Embed chunks and store them in a local ChromaDB collection.
@@ -141,13 +150,14 @@ def build_vector_store(chunks: List, collection_name: str = "research") -> objec
         return None
 
     embeddings = _get_embeddings()
+    chroma_client = _get_chroma_client()
     logger.info(f"[ContentRetrieval] Embedding {len(chunks)} chunks → ChromaDB…")
 
     vector_store = Chroma.from_documents(
         documents=chunks,
         embedding=embeddings,
         collection_name=collection_name,
-        persist_directory=CHROMA_DIR,
+        client=chroma_client,
     )
     logger.info(f"[ContentRetrieval] Vector store saved to '{CHROMA_DIR}'.")
     return vector_store
@@ -166,10 +176,11 @@ def load_vector_store(collection_name: str = "research") -> Optional[object]:
         return None
 
     embeddings = _get_embeddings()
+    chroma_client = _get_chroma_client()
     vector_store = Chroma(
         collection_name=collection_name,
         embedding_function=embeddings,
-        persist_directory=CHROMA_DIR,
+        client=chroma_client,
     )
     logger.info(f"[ContentRetrieval] Loaded existing ChromaDB from '{CHROMA_DIR}'.")
     return vector_store

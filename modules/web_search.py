@@ -28,8 +28,7 @@ MAX_RESULTS = int(os.getenv("MAX_SEARCH_RESULTS", "5"))
 # ─────────────────────────────────────────────────────────────
 # PRIMARY: DuckDuckGo (free, no key)
 # ─────────────────────────────────────────────────────────────
-
-def search_duckduckgo(query: str, max_results: int = MAX_RESULTS) -> List[Dict]:
+def search_duckduckgo(query: str, max_results: int = MAX_RESULTS, site_filter: str = None) -> List[Dict]:
     """
     Search DuckDuckGo and return the top N results.
 
@@ -54,6 +53,8 @@ def search_duckduckgo(query: str, max_results: int = MAX_RESULTS) -> List[Dict]:
     logger.info(f"[WebSearch] DuckDuckGo query: '{query}' (max={max_results})")
 
     try:
+        if site_filter:
+            query = f"{query} {site_filter}"
         with DDGS() as ddgs:
             raw = ddgs.text(query, max_results=max_results)
             for rank, item in enumerate(raw, start=1):
@@ -154,6 +155,7 @@ def web_search(
     query: str,
     max_results: int = MAX_RESULTS,
     engine: str = "duckduckgo",
+    site_filter: str = None,
 ) -> List[Dict]:
     """
     Unified web-search interface.
@@ -175,7 +177,7 @@ def web_search(
     if fn is None:
         raise ValueError(f"Unknown engine '{engine}'. Choose from: {list(engines)}")
 
-    return fn(query, max_results=max_results)
+    return fn(query, max_results=max_results, site_filter=site_filter)
 
 
 # ─────────────────────────────────────────────────────────────

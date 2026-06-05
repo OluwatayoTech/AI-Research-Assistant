@@ -71,7 +71,7 @@ class ApiLLM(LLM):
             text = prompt
 
         # BART max input ~1024 tokens — truncate safely
-        text = text[:3500]
+        text = text[:1500]
         if len(text) < 30:
             return "Insufficient context to summarise."
 

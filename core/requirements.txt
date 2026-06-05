@@ -34,3 +34,5 @@ httpx>=0.27.0
 # Utilities
 rich>=13.7.0        # Pretty console output
 tqdm>=4.66.0        # Progress bars
+streamlit>=1.35.0   # Web UI framework
+
